@@ -16,14 +16,29 @@ The server implements the existing client's JSON protocol (including JSON sent i
 
 Requirements: Node.js 22 or newer, npm and a Cloudflare account with Workers and SQLite-backed Durable Objects enabled. The initial design can use the free plan, subject to Cloudflare's [usage limits](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 
+### Separate production and development
+
+Use two Workers with independent SQLite-backed Durable Object storage. Do not deploy development commits to the production Worker.
+
+| Worker | Git branch | Deploy command |
+| --- | --- | --- |
+| `vivin-sync` | `main` | `npx wrangler deploy` |
+| `vivin-sync-development` | `development` | `npx wrangler deploy --env development` |
+
+For the initial development deployment, use:
+
 ```sh
 npm install
 npm test
 npx wrangler login
-npm run deploy
+npx wrangler deploy --env development
 ```
 
-Wrangler prints your Worker URL, such as `https://vivin-sync.example.workers.dev`. The matching WebSocket endpoint uses `wss://` instead of `https://`.
+Once both Workers exist, connect this repository to each in Cloudflare Workers Builds, select the corresponding branch, and set its deploy command from the table. Disable preview builds for both Workers so unrelated branch pushes do not deploy to them. Keep the build command empty and root directory at the repository root.
+
+Test the development endpoint first. Only fast-forward `main` after testing passes. The production Worker can then deploy from `main` without affecting development rooms.
+
+Wrangler prints your Worker URL, such as `https://vivin-sync-development.example.workers.dev`. The matching WebSocket endpoint uses `wss://` instead of `https://`.
 
 - `GET /health`: HTTP health response.
 - `GET /` with a WebSocket upgrade: synchronization endpoint.

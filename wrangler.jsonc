@@ -5,7 +5,31 @@
   "compatibility_date": "2026-04-07",
   "workers_dev": true,
   "durable_objects": {
-    "bindings": [{ "name": "SYNC", "class_name": "SyncServer" }]
+    "bindings": [
+      {
+        "name": "SYNC",
+        "class_name": "SyncServer"
+      }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncServer"] }]
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SyncServer"
+      ]
+    }
+  ],
+  "env": {
+    "development": {
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "SYNC",
+            "class_name": "SyncServer"
+          }
+        ]
+      }
+    }
+  }
 }
