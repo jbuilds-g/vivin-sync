@@ -36,6 +36,8 @@ npx wrangler deploy --env development
 
 Once both Workers exist, connect this repository to each in Cloudflare Workers Builds, select the corresponding branch, and set its deploy command from the table. Disable preview builds for both Workers so unrelated branch pushes do not deploy to them. Keep the build command empty and root directory at the repository root.
 
+If the first build used the wrong branch, correct the Worker's branch settings and push a new commit on the intended branch to start a fresh build rather than retrying the old commit.
+
 Test the development endpoint first. Only fast-forward `main` after testing passes. The production Worker can then deploy from `main` without affecting development rooms.
 
 Wrangler prints your Worker URL, such as `https://vivin-sync-development.example.workers.dev`. The matching WebSocket endpoint uses `wss://` instead of `https://`.
