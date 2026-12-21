@@ -152,3 +152,22 @@ test("buffer timeout unblocks guests and source and invite routes work", async (
   const health = await worker.fetch(new Request("https://test.example/health"), {});
   assert.equal((await health.json()).status, "ok");
 });
+
+test("verified Android app links and invitations keep production and development separate", async () => {
+  for (const host of ["vivin-sync.jbuilds.workers.dev", "vivin-sync-development.jbuilds.workers.dev"]) {
+    const base = "https://" + host;
+    const response = await worker.fetch(new Request(base + "/.well-known/assetlinks.json"), {});
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("Content-Type"), /application\/json/);
+    const [association] = await response.json();
+    assert.deepEqual(association.relation, ["delegate_permission/common.handle_all_urls"]);
+    assert.equal(association.target.package_name, "com.vivin.vivinext");
+    assert.equal(association.target.namespace, "android_app");
+    assert.deepEqual(association.target.sha256_cert_fingerprints, ["D0:D2:4D:EA:60:99:62:E1:DE:EC:CA:48:91:FE:8C:8E:40:FE:BE:56:1A:80:AC:10:D9:2E:D9:49:C0:B6:FB:61"]);
+    const invite = await worker.fetch(new Request(base + "/listen?code=ABCD2345"), {});
+    assert.equal(invite.status, 200);
+    assert.ok((await invite.text()).includes("vivimusic://listen?code=ABCD2345&amp;server=" + host));
+  }
+  const custom = await worker.fetch(new Request("https://example.com/listen?code=ABCD2345"), {});
+  assert.ok((await custom.text()).includes('href="vivimusic://listen?code=ABCD2345"'));
+});

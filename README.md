@@ -44,7 +44,8 @@ Wrangler prints your Worker URL, such as `https://vivin-sync-development.example
 
 - `GET /health`: HTTP health response.
 - `GET /` with a WebSocket upgrade: synchronization endpoint.
-- `GET /listen?code=XXXXXXXX`: room invitation landing page.
+- `GET /listen?code=XXXXXXXX`: room invitation landing page with an app-opening fallback.
+- `GET /.well-known/assetlinks.json`: Android App Links association for the signed VIVIN APKs.
 
 ### Test with VIVIN
 
@@ -52,9 +53,11 @@ Wrangler prints your Worker URL, such as `https://vivin-sync-development.example
 2. Set the same custom server on a second device.
 3. Create a room on one device and join it with the room code from the other.
 4. Test host approval, playback, seeking, queue changes, suggestions, reconnecting and leaving.
-5. Only after testing, change VIVIN's default server and invitation URL to point to your deployment.
+5. Test opening a shared invitation in VIVIN and in a browser.
 
-Existing stable app versions may still generate invitations pointing to the original service. Use the room code during initial testing. An invitation here opens the existing VIVIN deep link; both participants must already use this server.
+VIVIN's official production endpoint is `wss://vivin-sync.jbuilds.workers.dev`. The development endpoint is `wss://vivin-sync-development.jbuilds.workers.dev`; use it as a custom server for testing only. Current signed VIVIN builds can verify both domains, and invitations on those domains select the corresponding server. Other deployments still require both participants to select the same custom server manually. Older app versions may share invitations pointing to the original service; use the room code instead.
+
+The App Links association uses the public SHA-256 certificate fingerprint verified by VIVIN's release CI. If the APK signing certificate changes, update the association in `src/worker.js` to match the new certificate before releasing.
 
 ## Privacy and operating limits
 
@@ -69,7 +72,7 @@ npm test
 npm run dev
 ```
 
-The Node tests exercise the protocol handlers with simulated sockets and storage. Deploy and test actual Android clients before making the endpoint the app default.
+The Node tests exercise protocol handlers with simulated sockets and storage, invitation routes and the Android association. Test actual Android clients before promoting changes to the production Worker.
 
 ## License
 
